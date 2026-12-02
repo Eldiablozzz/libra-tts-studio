@@ -8,7 +8,7 @@ echo    Libra-TTS Multi-Emotion Studio - Windows Installer
 echo ========================================================
 echo.
 
-:: 1. Verify Python is installed
+:: 1. Verify Python is installed and accessible
 python --version >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Python was not found in your system PATH.
@@ -53,9 +53,24 @@ if "%CHOICE%"=="" set CHOICE=1
 echo.
 if "%CHOICE%"=="2" (
     echo [3/5] Installing Libra-TTS [CPU / ONNX Runtime]...
+    venv\Scripts\python.exe -m pip install onnxruntime
+    if errorlevel 1 (
+        echo [ERROR] Failed to install onnxruntime.
+        pause
+        exit /b 1
+    )
     venv\Scripts\python.exe -m pip install "libra-tts[onnx,ja] @ https://github.com/ekambrar100/Libra-TTS/archive/refs/heads/main.zip"
 ) else (
-    echo [3/5] Installing Libra-TTS [NVIDIA CUDA]...
+    echo [3/5] Installing PyTorch CUDA and Libra-TTS [NVIDIA GPU]...
+    :: Remove any existing +cpu torch build so CUDA wheel is guaranteed
+    venv\Scripts\python.exe -m pip uninstall -y torch torchvision torchaudio >nul 2>&1
+    venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu128 || venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu124
+    if errorlevel 1 (
+        echo [ERROR] Failed to install PyTorch CUDA. Check your internet connection or Python version.
+        pause
+        exit /b 1
+    )
+    venv\Scripts\python.exe -m pip install onnxruntime
     venv\Scripts\python.exe -m pip install "libra-tts[cuda,ja] @ https://github.com/ekambrar100/Libra-TTS/archive/refs/heads/main.zip"
 )
 
@@ -77,13 +92,17 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Verify imports actually succeed inside venv
+:: Verify imports and hardware backend inside venv
 echo.
-echo Verifying installed packages...
-venv\Scripts\python.exe -c "import gradio, numpy, scipy, libra_tts; print('[OK] All packages verified!')"
+echo Verifying installed packages and backend...
+if "%CHOICE%"=="2" (
+    venv\Scripts\python.exe -c "import gradio, numpy, scipy, onnxruntime, libra_tts; print('[OK] CPU/ONNX packages verified!')"
+) else (
+    venv\Scripts\python.exe -c "import torch, gradio, numpy, scipy, onnxruntime, libra_tts; assert torch.cuda.is_available(), 'CUDA not detected by PyTorch'; print('[OK] CUDA GPU verified:', torch.cuda.get_device_name(0))"
+)
 if errorlevel 1 (
     echo.
-    echo [ERROR] Package verification failed. One or more modules did not install cleanly.
+    echo [ERROR] Verification failed. Check the message above for details.
     pause
     exit /b 1
 )
