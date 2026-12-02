@@ -1,0 +1,98 @@
+# ==========================================
+# Python & Virtual Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+env.bak/
+venv.bak/
+
+# ==========================================
+# Model Weights & Hugging Face Caches
+# ==========================================
+models/
+model_cache/
+cache/
+.cache/
+huggingface/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+*.gguf
+
+# ==========================================
+# Generated Audio & Project Outputs
+# ==========================================
+outputs/
+output/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# ==========================================
+# Gradio & Local Runtime Artifacts
+# ==========================================
+.gradio/
+flagged/
+tmp/
+temp/
+*.log
+
+# ==========================================
+# Environment Variables & Secrets
+# ==========================================
+.env
+.env.local
+.env.*.local
+
+# ==========================================
+# IDEs & Editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
