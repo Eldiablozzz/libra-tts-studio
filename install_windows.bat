@@ -39,7 +39,7 @@ echo.
 
 :: 3. Upgrade pip
 echo [2/5] Updating pip...
-venv\Scripts\python.exe -m pip install --upgrade pip --quiet
+venv\Scripts\python.exe -m pip install --upgrade pip
 echo.
 
 :: 4. Hardware backend selection
@@ -61,23 +61,29 @@ if "%CHOICE%"=="2" (
 
 if errorlevel 1 (
     echo.
-    echo [ERROR] Libra-TTS installation failed. Check your internet connection or Python version (3.10-3.12).
+    echo [ERROR] Libra-TTS installation failed. Check the error message above.
     pause
     exit /b 1
 )
 echo.
 
-:: 5. Install Web UI and audio packages
+:: 5. Install Web UI and audio packages explicitly
 echo [4/5] Installing Gradio UI and audio dependencies...
-if exist "requirements.txt" (
-    venv\Scripts\python.exe -m pip install -r requirements.txt
-) else (
-    venv\Scripts\python.exe -m pip install gradio numpy scipy huggingface_hub
-)
-
+venv\Scripts\python.exe -m pip install "gradio>=5.0.0" "numpy>=1.24.0" "scipy>=1.10.0" "huggingface_hub>=0.25.0"
 if errorlevel 1 (
     echo.
-    echo [ERROR] Failed to install UI requirements.
+    echo [ERROR] Failed to install Gradio and audio dependencies.
+    pause
+    exit /b 1
+)
+
+:: Verify imports actually succeed inside venv
+echo.
+echo Verifying installed packages...
+venv\Scripts\python.exe -c "import gradio, numpy, scipy, libra_tts; print('[OK] All packages verified!')"
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Package verification failed. One or more modules did not install cleanly.
     pause
     exit /b 1
 )
@@ -93,7 +99,6 @@ set /p USER_DRIVE="Drive letter or path [Default: .\models]: "
 if "%USER_DRIVE%"=="" (
     set "MODEL_PATH=%~dp0models"
 ) else (
-    :: Strip trailing colon/slash if user typed just a drive letter like D or D:
     set "CLEAN_INPUT=%USER_DRIVE%"
     if "!CLEAN_INPUT:~1,2!"==":" set "CLEAN_INPUT=!CLEAN_INPUT:~0,1!"
     if "!CLEAN_INPUT:~1,2!"==":\" set "CLEAN_INPUT=!CLEAN_INPUT:~0,1!"
