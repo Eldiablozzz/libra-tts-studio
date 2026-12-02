@@ -1,8 +1,25 @@
 import os
 import sys
 
-# Set default Hugging Face cache location BEFORE importing libra_tts or huggingface_hub
-DEFAULT_MODEL_DIR = os.path.abspath(os.environ.get("LIBRA_MODEL_DIR", "models"))
+
+def _initial_model_dir() -> str:
+    """Resolve default model directory from env var, model_dir.txt, or local ./models folder."""
+    env_val = os.environ.get("LIBRA_MODEL_DIR", "").strip()
+    if env_val:
+        return os.path.abspath(env_val)
+    cfg_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_dir.txt")
+    if os.path.exists(cfg_file):
+        try:
+            with open(cfg_file, "r", encoding="utf-8") as f:
+                saved = f.read().strip()
+                if saved:
+                    return os.path.abspath(saved)
+        except OSError:
+            pass
+    return os.path.abspath("models")
+
+
+DEFAULT_MODEL_DIR = _initial_model_dir()
 
 
 def apply_model_cache_env(model_dir: str) -> str:
@@ -546,7 +563,7 @@ with gr.Blocks(title="Libra-TTS Multi-Emotion Studio") as demo:
                 model_dir_tb = gr.Textbox(
                     label="Model Cache Directory",
                     value=DEFAULT_MODEL_DIR,
-                    placeholder="e.g. F:\\AI_Models\\Libra-TTS",
+                    placeholder="e.g. C:\\LibraTTS_Models or D:\\AI_Models\\Libra-TTS",
                     scale=3,
                 )
                 load_model_btn = gr.Button("Load / Verify Model", size="sm", scale=1)
@@ -554,7 +571,7 @@ with gr.Blocks(title="Libra-TTS Multi-Emotion Studio") as demo:
                 save_dir_tb = gr.Textbox(
                     label="Audio Save Directory",
                     value="outputs",
-                    placeholder="e.g. F:\\Audio\\Stories",
+                    placeholder="e.g. outputs or D:\\Audio\\Stories",
                 )
                 project_name_tb = gr.Textbox(
                     label="Project / File Name",

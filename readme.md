@@ -20,7 +20,7 @@
 - 🗣️ **Multi-Character Dialogue Scripting:** Assign different voices (`nina`, `sofia`, `aliya`, `maya`, `omar`, `jon`, `bob`, `sam`) to spoken character lines while keeping narration on your primary storyteller voice.
 - ⏱️ **Precision Beats & Silence Trimming:** Insert exact pauses (`[pause=0.45]`) and automatically trim trailing clip silence with smooth cross-fades before stitching into a single **24 kHz WAV** track.
 - 🌍 **16 Languages Supported:** Works out-of-the-box with English, Hindi, Punjabi, Bengali, Urdu, Japanese, Chinese, Korean, German, French, Spanish, Italian, Portuguese, Russian, Arabic, and Indonesian.
-- 💾 **Custom Drive & Folder Control:** Choose any drive or directory for both **Hugging Face model weights** (`LIBRA_MODEL_DIR`) and **exported audio files** so your `C:` drive stays clutter-free.
+- 💾 **Custom Drive & Folder Control:** Choose any drive letter or directory for both **AI model weights** (`model_dir.txt` / `LIBRA_MODEL_DIR`) and **exported audio files**, or keep everything inside the local project folder.
 - 📋 **Live Execution Preview:** Inspect how every line, speaker, style, pace, and pause will be parsed before running synthesis.
 
 ---
@@ -37,26 +37,43 @@ Powered by [`Ekam/Libra-TTS`](https://huggingface.co/Ekam/Libra-TTS) (0.3B param
 
 ---
 
-## 🚀 Installation
+## 🚀 Quick Start (Windows One-Click Install)
 
-### 1. Clone the Repository
+1. **Prerequisites:** Make sure **Python 3.10 – 3.12** is installed from [python.org](https://www.python.org/downloads/) with **"Add python.exe to PATH"** checked.
+2. **Download or Clone this Repository:**
+   ```bash
+   git clone [https://github.com/Eldiablozzz/libra-tts-studio.git](https://github.com/Eldiablozzz/libra-tts-studio.git)
+   cd libra-tts-studio
+   ```
+   *(Or click **Code $\rightarrow$ Download ZIP** on GitHub and extract the folder.)*
+3. **Run the Installer:**
+   Double-click **`install_windows.bat`**. It will automatically:
+   - Create an isolated virtual environment (`.\venv`).
+   - Ask you to choose **NVIDIA GPU (CUDA)** or **CPU Only (ONNX)**.
+   - Install `libra-tts`, Gradio, and audio processing libraries.
+   - Ask which drive or folder you want to store AI model weights in (or press **Enter** to use the default `.\models` folder).
+4. **Launch Anytime:**
+   Double-click **`run_windows.bat`**. Your browser will open automatically at `http://127.0.0.1:7860/`.
+
+---
+
+## 🛠️ Manual Installation (macOS / Linux / Custom Setup)
+
+### 1. Clone & Create Virtual Environment
 ```bash
-git clone [https://github.com/](https://github.com/)<YOUR_USERNAME>/libra-tts-studio.git
+git clone [https://github.com/Eldiablozzz/libra-tts-studio.git](https://github.com/Eldiablozzz/libra-tts-studio.git)
 cd libra-tts-studio
-```
-
-### 2. Create & Activate a Virtual Environment
-```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
 
 # macOS / Linux
 python3 -m venv venv
 source venv/bin/activate
+
+# Windows
+python -m venv venv
+venv\Scripts\activate
 ```
 
-### 3. Install `libra-tts` for Your Hardware
+### 2. Install `libra-tts` for Your Hardware
 Pick **one** of the following commands based on your system:
 
 * **NVIDIA GPU (Windows / Linux — Recommended):**
@@ -73,31 +90,19 @@ Pick **one** of the following commands based on your system:
   ```
 *(Note: Omit `,ja` if you do not need Japanese tokenization dependencies.)*
 
-### 4. Install Web App Dependencies
+### 3. Install Web App Dependencies & Run
 ```bash
 pip install -r requirements.txt
+python app.py
 ```
 
 ---
 
-## ▶️ Running the App
+## 💾 Changing Model or Audio Storage Paths
 
-### Standard Launch
-```bash
-python app.py
-```
-The server will start on `http://127.0.0.1:7860/` and open automatically in your default web browser. On the first run, model weights (~1–2.7 GB depending on backend) will download into the `./models` folder (or your custom folder).
-
-### Windows Custom Drive Launcher (`run_windows.bat`)
-To store model weights on a secondary drive (e.g., `F:\LibraTTS_Models`):
-```bat
-@echo off
-cd /d "%~dp0"
-set LIBRA_MODEL_DIR=F:\LibraTTS_Models
-call venv\Scripts\activate.bat
-python app.py
-pause
-```
+- **During Windows Install:** `install_windows.bat` saves your chosen drive or folder into `model_dir.txt`.
+- **Inside the Web UI:** Change **Model Cache Directory** or **Audio Save Directory** directly under **Storage Paths** in the right-hand panel (e.g., `C:\LibraTTS_Models` or `D:\AI_Models\Libra-TTS`).
+- **Via Environment Variable:** Set `LIBRA_MODEL_DIR` before running `python app.py`.
 
 ---
 
